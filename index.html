@@ -84,7 +84,11 @@ nav.top.on .theme{border-color:var(--line-2);background:var(--surface);color:var
 .cover-v{position:absolute;inset:0;container-type:size;display:grid;place-items:center;overflow:hidden;animation:vin 1.6s var(--ease-out) backwards}
 /* one clip: the carpark flight from the demo video. The box shows only the footage strip of that title
    sequence (1724 x 480 px at 98,377 in the 1920 x 1080 frame), so the title and tags around it stay out. */
-.cover-clip{position:absolute;top:0;left:50%;height:max(54cqh,27.9cqw);aspect-ratio:1724/480;transform:translateX(-50%);overflow:hidden;flex:none}
+/* The flown path runs from 10% to 89% of the strip's width. The strip is never made so tall that the path would
+   not fit in the window, and where it is wider than the window it is cropped around the path, so the whole flight
+   stays on screen. On a phone the window is too narrow for that and the strip keeps its height instead. */
+.cover-clip{--h:min(max(50cqh,27.9cqw),32.5cqw);--w:calc(var(--h) * 1724 / 480);position:absolute;top:0;left:clamp(100cqw - var(--w),50cqw - .504 * var(--w),0px);height:var(--h);width:var(--w);overflow:hidden;flex:none}
+@media (max-width:760px){.cover-clip{--h:max(50cqh,27.9cqw)}}
 .cover-clip video{position:absolute;display:block;max-width:none;width:calc(100% * 1920 / 1724);height:auto;left:calc(100% * -98 / 1724);top:calc(100% * -377 / 480)}
 .cover-clip::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,15,20,0) 62%,rgba(11,15,20,.72) 88%,#0b0f14 100%)}
 .cover-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,15,20,.6) 0%,rgba(11,15,20,.08) 12%,rgba(11,15,20,0) 22%)}
@@ -175,7 +179,11 @@ figcaption.cap{margin-top:10px;font-size:14.5px;line-height:1.5;color:var(--mute
 .plate figcaption.cap{color:#5B6470;padding:0 4px 2px}
 .plate figcaption.cap b{color:#1C2633;font-weight:600}
 /* exploded view: a frame sequence drawn to a canvas and scrubbed by the scroll position */
-.xpin.on > .pair{position:sticky;top:var(--xtop,90px)}
+.xstick{display:grid;gap:24px}
+.xpin.on > .xstick{position:sticky;top:var(--xtop,90px)}
+/* where the heading and the figure do not fit in the window together, only the figure is pinned */
+.xpin.on.solo > .xstick{display:contents}
+.xpin.on.solo .pair{position:sticky;top:var(--xtop,90px);margin-top:24px}
 .xplode canvas,.xplode noscript img{display:block;width:100%;max-width:1040px;height:auto;margin:0 auto;border-radius:4px;cursor:default}
 
 .clip{position:relative;margin:0;border-radius:var(--r-sm);overflow:hidden;background:#000;box-shadow:var(--shadow)}
@@ -330,6 +338,12 @@ p.why,.os p{text-align:left;hyphens:manual;-webkit-hyphens:manual}
 .os h4{font:600 18px/1.25 var(--display);letter-spacing:-.01em;margin-bottom:8px}
 .os p{font-size:14.5px;line-height:1.5;color:var(--soft);text-wrap:balance}
 .os p.n3{max-width:13ch}  /* the shortest card text is set on three lines, like the other four */
+/* a released component: the whole card links to its release */
+a.os{display:block;color:inherit;text-decoration:none;border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}
+a.os:hover,a.os:focus-visible{border-color:var(--accent)}
+a.os em{display:flex;justify-content:space-between;gap:8px}
+a.os em b{font-weight:500;color:var(--accent);white-space:nowrap}
+a.os h4 span{color:var(--accent);font-weight:500}
 
 /* cite */
 pre.bib{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px 24px;overflow-x:auto;font:400 14px/1.7 var(--mono);margin:0;color:var(--soft);box-shadow:var(--shadow)}
@@ -340,6 +354,7 @@ footer .fmark{display:inline-flex;align-items:center;gap:14px}
 footer .fmark img{flex:none;border-radius:10px}
 footer .fmark b{font:700 19px/1 var(--display);letter-spacing:-.022em;color:var(--ink)}
 footer .fmark b i{font-style:normal;color:var(--accent)}
+footer .fcontact{color:var(--soft)}
 footer a{color:var(--muted);text-decoration:none;border-bottom:1px solid var(--line-2)}
 footer a:hover{color:var(--ink);border-bottom-color:var(--ink)}
 
@@ -496,7 +511,7 @@ footer a:hover{color:var(--ink);border-bottom-color:var(--ink)}
 <header class="cover" id="top">
   <div class="cover-v" role="img" aria-label="Stereo-Planner flies a quadrotor through an underground carpark; the flown path is traced in blue">
     <div class="cover-clip">
-      <video src="assets/video/cover.mp4" poster="assets/video/cover.jpg" muted loop playsinline autoplay preload="auto" aria-hidden="true"></video>
+      <video src="assets/video/cover.mp4?v=6" poster="assets/video/cover.jpg?v=3" muted loop playsinline autoplay preload="auto" aria-hidden="true"></video>
     </div>
   </div>
   <div class="cover-shade" aria-hidden="true"></div>
@@ -512,7 +527,9 @@ footer a:hover{color:var(--ink);border-bottom-color:var(--ink)}
       <div class="btns">
         <a class="btn primary" href="https://arxiv.org/abs/2610.15560" target="_blank" rel="noopener">Paper</a>
         <a class="btn" href="https://github.com/Stereo-Planner/Stereo-Planner" target="_blank" rel="noopener">Code</a>
-        <a class="btn" href="#video">Video</a>
+        <a class="btn" href="https://github.com/Stereo-Planner/Stereo-Planner/releases/tag/Stereo-MAV-SolidWorks-Design-v1.0" target="_blank" rel="noopener">Hardware</a>
+        <a class="btn" href="https://youtu.be/sgBRB45IetU" target="_blank" rel="noopener">YouTube</a>
+        <a class="btn" href="https://www.bilibili.com/video/BV1nAsr6UEo7" target="_blank" rel="noopener">Bilibili (in Chinese)</a>
         <a class="btn" href="#cite">BibTeX</a>
       </div>
     </div>
@@ -611,14 +628,15 @@ footer a:hover{color:var(--ink);border-bottom-color:var(--ink)}
     </article>
 
     <article class="block">
+      <div class="xpin"><div class="xstick">
       <div class="bhead">
         <h3><span>03</span>Runs Onboard a 420 g Quadrotor</h3>
-        <div class="btxt"><p>Stereo-MAV carries a stereo RGB camera and an NVIDIA Orin NX. Visual-inertial state estimation, Stereo-Planner, and differential-flatness mapping all run onboard under ROS&nbsp;2.</p></div>
+        <div class="btxt"><p>Stereo-MAV carries a stereo RGB camera and an NVIDIA Orin NX. Visual-inertial state estimation, Stereo-Planner, and differential-flatness mapping all run onboard under ROS&nbsp;2. The full hardware design is <a href="https://github.com/Stereo-Planner/Stereo-Planner/releases/tag/Stereo-MAV-SolidWorks-Design-v1.0" target="_blank" rel="noopener">open source&nbsp;↗</a>.</p></div>
       </div>
-      <div class="xpin"><div class="pair">
+      <div class="pair">
         <figure class="plate xplode">
-          <canvas id="xplode" width="1000" height="576" data-n="84" data-src="assets/platform/f" role="img" aria-label="Stereo-MAV coming apart layer by layer and turning as the page scrolls down, and going back together as it scrolls up. The last frame labels every part."></canvas>
-          <noscript><img src="assets/platform/f083.jpg" width="1000" height="576" alt="Exploded view of Stereo-MAV with every part labeled."></noscript>
+          <canvas id="xplode" width="800" height="461" data-n="84" data-src="assets/platform/f" role="img" aria-label="Stereo-MAV coming apart layer by layer and turning as the page scrolls down, and going back together as it scrolls up. The last frame labels every part."></canvas>
+          <noscript><img src="assets/platform/f083.jpg" width="800" height="461" alt="Exploded view of Stereo-MAV with every part labeled."></noscript>
         </figure>
         <div class="specs" aria-label="Platform facts">
           <div class="spec"><div class="v">420<small>g</small></div><div class="k">take-off weight</div></div>
@@ -626,6 +644,7 @@ footer a:hover{color:var(--ink);border-bottom-color:var(--ink)}
           <div class="spec"><div class="v">8.60<small>%</small></div><div class="k">average CPU load of Stereo-Planner in flight</div></div>
           <div class="spec"><div class="v">31.75<small>%</small></div><div class="k">average GPU load of Stereo-Planner in flight</div></div>
         </div>
+      </div>
       </div></div>
     </article>
   </div>
@@ -823,12 +842,12 @@ footer a:hover{color:var(--ink);border-bottom-color:var(--ink)}
     <p class="kicker">§ 04 — Open source</p>
     <div class="shead">
       <h2 class="sec">Everything Needed to Fly It</h2>
-      <p class="lede">Stereo-Planner is a complete flight framework built on ROS&nbsp;2. We will open-source everything needed to train, deploy, and fly it on a real drone.</p>
+      <p class="lede">Stereo-Planner is a complete flight framework built on ROS&nbsp;2. We are open-sourcing everything needed to train, deploy, and fly it on a real drone. The Stereo-MAV hardware design is already released.</p>
     </div>
     <div class="oss">
       <div class="os"><em>Algorithm</em><h4>Stereo-Planner</h4><p>Training, deployment, and online inference of the planner.</p></div>
       <div class="os"><em>Simulation</em><h4>Simulator</h4><p>Unity-based, with plug-and-play scenes from the Unity Asset Store.</p></div>
-      <div class="os"><em>Airframe</em><h4>Hardware</h4><p>Drone design, SOLIDWORKS CAD files, and a full purchase list.</p></div>
+      <a class="os" href="https://github.com/Stereo-Planner/Stereo-Planner/releases/tag/Stereo-MAV-SolidWorks-Design-v1.0" target="_blank" rel="noopener" aria-label="Hardware, released: drone design, SOLIDWORKS CAD files, and a full purchase list. Opens the release on GitHub."><em>Airframe <b>Released</b></em><h4>Hardware <span aria-hidden="true">↗</span></h4><p>Drone design, SOLIDWORKS CAD files, and a full purchase list.</p></a>
       <div class="os"><em>State Estimation</em><h4>Stereo VIO</h4><p>Stereo visual-inertial odometry for aggressive real-world flight.</p></div>
       <div class="os"><em>Sensors</em><h4>Drivers</h4><p class="n3">Drivers for the onboard stereo camera.</p></div>
     </div>
@@ -855,6 +874,7 @@ footer a:hover{color:var(--ink);border-bottom-color:var(--ink)}
 <footer>
   <div class="wrap">
     <span class="fmark"><img src="assets/logo-192.png" width="44" height="44" alt="Stereo-Planner logo" loading="lazy"><b><i>Stereo</i>-Planner</b></span>
+    <span class="fcontact">Contact: Shen Hongming &nbsp;·&nbsp; <a href="mailto:hongming.shen@ntu.edu.sg">hongming.shen@ntu.edu.sg</a></span>
     <a href="#top">Top ↑</a>
   </div>
 </footer>
@@ -967,28 +987,35 @@ footer a:hover{color:var(--ink);border-bottom-color:var(--ink)}
       fetchFrame(Math.round(want * (n - 1)));
       if (reduce) return;
       fetchFrame(0); fetchFrame(n - 1);
-      for (let i = 0; i < n; i++) fetchFrame(i);
+      /* coarse first: every 16th frame, then every 8th, 4th and 2nd, then the rest, so a slow connection has a rough sequence to scrub early */
+      for (let st = 16; st >= 1; st >>= 1) for (let i = 0; i < n; i += st) fetchFrame(i);
     };
-    /* the figure is pinned in the middle of the window while the scroll plays the whole sequence, then released.
-       If the figure does not fit in the window it is not pinned: it comes apart on the way to the middle instead. */
-    const track = cv.closest('.xpin'), pair = track && track.firstElementChild;
-    let pinned = false, pinTop = 0;
+    /* the heading and the figure are pinned in the middle of the window while the scroll plays the whole sequence, then released.
+       If they do not fit together only the figure is pinned; if that does not fit either, it comes apart on the way to the middle. */
+    const track = cv.closest('.xpin'), group = track && track.firstElementChild, head = group && $('.bhead', group), pair = group && $('.pair', group);
+    let pinned = false, solo = false, pinTop = 0, lead = 0, stuck = 0;
     const layout = () => {
       if (!track) return;
-      const vh = innerHeight || 800, h = pair.offsetHeight;
-      pinned = !reduce && h <= vh - 96 && !!(window.CSS && CSS.supports('position', 'sticky'));
+      const vh = innerHeight || 800, ok = !reduce && !!(window.CSS && CSS.supports('position', 'sticky'));
+      track.classList.remove('solo');                    /* measure the heading and the figure as one piece first */
+      const hg = group.offsetHeight, hp = pair.offsetHeight;
+      solo = ok && hg > vh - 96 && hp <= vh - 96;
+      pinned = ok && (hg <= vh - 96 || solo);
       track.classList.toggle('on', pinned);
+      track.classList.toggle('solo', pinned && solo);
       if (pinned) {
-        pinTop = Math.round(Math.max(76, (vh - h) / 2));
+        stuck = solo ? hp : hg;
+        lead = solo ? head.offsetHeight + 24 : 0;
+        pinTop = Math.round(Math.max(76, (vh - stuck) / 2));
         track.style.setProperty('--xtop', pinTop + 'px');
-        track.style.height = Math.round(h + Math.min(1100, Math.max(560, vh * 1.1))) + 'px';
+        track.style.height = Math.round(lead + stuck + Math.min(900, Math.max(520, vh * 0.85))) + 'px';
       } else track.style.height = '';
     };
     const measure = () => {
       if (reduce) return;
       if (pinned) {
-        const t = track.getBoundingClientRect(), run = t.height - pair.offsetHeight;
-        want = Math.min(1, Math.max(0, ((pinTop - t.top) / run - 0.03) / 0.87));
+        const t = track.getBoundingClientRect(), run = t.height - lead - stuck;
+        want = Math.min(1, Math.max(0, ((pinTop - t.top - lead) / run - 0.03) / 0.87));
       } else {
         const r = cv.getBoundingClientRect(), vh = innerHeight || 800;
         const to = Math.max(72, (vh - r.height) / 2), from = Math.max(vh - r.height - 32, to + 110);
@@ -997,10 +1024,10 @@ footer a:hover{color:var(--ink);border-bottom-color:var(--ink)}
       kick();
     };
     layout();
-    if (pair && 'ResizeObserver' in window) new ResizeObserver(() => { layout(); measure(); }).observe(pair);
+    if (pair && 'ResizeObserver' in window) { const ro = new ResizeObserver(() => { layout(); measure(); }); ro.observe(pair); ro.observe(head); }
     addEventListener('resize', layout);
     if ('IntersectionObserver' in window) {
-      const xio = new IntersectionObserver(es => { if (es[0].isIntersecting) { load(); xio.disconnect(); } }, { rootMargin: '900px 0px' });
+      const xio = new IntersectionObserver(es => { if (es[0].isIntersecting) { load(); xio.disconnect(); } }, { rootMargin: '1600px 0px' });
       xio.observe(cv);
     } else load();
     addEventListener('scroll', measure, { passive: true });
